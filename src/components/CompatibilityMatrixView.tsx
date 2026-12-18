@@ -130,7 +130,7 @@ export const CompatibilityMatrixView: React.FC<CompatibilityMatrixViewProps> = (
     assessment.noRecentTattoo;
 
   return (
-    <div className="space-y-8">
+    <div className="gb-feature-panel gb-compatibility-panel space-y-8">
       {/* Page Header */}
       <div>
         <div className="flex items-center gap-2">

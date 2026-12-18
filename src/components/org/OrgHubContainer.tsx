@@ -44,7 +44,7 @@ export const OrgHubContainer: React.FC<OrgHubContainerProps> = ({
   }, [initialTab, session.role, isDonor, isHospital, isOrgRole, isTrustReviewer, canManageCommunityOrg]);
 
   return (
-    <div className="space-y-6">
+    <div className="gb-workspace-hub space-y-6">
       {/* Sub-Hub Navigation */}
       <div className="bg-white rounded-xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-3 shadow-xs">
         <div className="flex flex-wrap items-center gap-2">

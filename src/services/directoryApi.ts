@@ -7,8 +7,8 @@ import type {
   RegionStatisticsResponse,
 } from '../types/blood';
 
-async function fetchJson<T>(url: string): Promise<T> {
-  const res = await fetch(url);
+async function fetchJson<T>(url: string, signal?: AbortSignal): Promise<T> {
+  const res = await fetch(url, { signal });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(data?.error || `Request failed (${res.status})`);
@@ -50,8 +50,11 @@ export interface SearchDonorsParams {
   pageSize?: number;
 }
 
-export async function searchDonorsApi(params: SearchDonorsParams): Promise<DonorSearchResponse> {
-  return fetchJson<DonorSearchResponse>(`/api/donors/search${buildQueryString({ ...params })}`);
+export async function searchDonorsApi(
+  params: SearchDonorsParams,
+  signal?: AbortSignal
+): Promise<DonorSearchResponse> {
+  return fetchJson<DonorSearchResponse>(`/api/donors/search${buildQueryString({ ...params })}`, signal);
 }
 
 export interface SearchRequestsParams {

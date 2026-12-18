@@ -140,7 +140,7 @@ export const AdminRequestVerificationPanel: React.FC<AdminRequestVerificationPan
   };
 
   return (
-    <div className="space-y-4 text-xs">
+    <div className="gb-trust-panel space-y-4 text-xs">
       {/* Summary Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white rounded-xl border border-slate-200 p-4">

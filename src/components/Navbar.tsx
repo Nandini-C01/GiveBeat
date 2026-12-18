@@ -94,15 +94,15 @@ export const Navbar: React.FC<NavbarProps> = ({
     : 'Trust Oversight';
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <header className="gb-topbar sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-4 sm:gap-8 h-16">
+        <div className="gb-topbar-inner flex items-center justify-between gap-4 sm:gap-8 h-16">
           {/* Zone 1: Wordmark */}
           <button
             onClick={() => setCurrentView(homeView)}
             className="flex items-center gap-2.5 text-left group focus:outline-none shrink-0 cursor-pointer"
           >
-            <div className="w-9 h-9 rounded-lg bg-red-600 flex items-center justify-center text-white shadow-xs transition-transform group-hover:scale-105">
+            <div className="gb-brand-mark w-9 h-9 rounded-lg bg-red-600 flex items-center justify-center text-white shadow-xs transition-transform group-hover:scale-105">
               <HeartPulse className="w-5 h-5 text-white" />
             </div>
             <div className="flex flex-col">
@@ -116,7 +116,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
 
           {/* Zone 2: Strictly Role-Separated Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-4 lg:gap-5 text-xs font-semibold text-slate-600">
+          <nav className="gb-primary-nav hidden md:flex items-center gap-2 lg:gap-3 text-xs font-semibold text-slate-600">
             {isDonor && (
               <>
                 <button
@@ -275,7 +275,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </nav>
 
           {/* Zone 3: Utility Triggers */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="gb-topbar-actions flex items-center gap-2 shrink-0">
             <button
               onClick={() => setIsMobileFrame(!isMobileFrame)}
               title={isMobileFrame ? 'Switch to Full Desktop View' : 'Preview Mobile Frame View'}
@@ -340,7 +340,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
 
       {/* Mobile Sub-Navigation Bar */}
-      <div className="flex md:hidden border-t border-slate-200 overflow-x-auto px-4 py-2 gap-2 bg-slate-50/90 text-xs">
+      <div className="gb-mobile-nav flex md:hidden border-t border-slate-200 overflow-x-auto px-4 py-2 gap-2 bg-slate-50/90 text-xs">
         {isDonor && (
           <>
             {[

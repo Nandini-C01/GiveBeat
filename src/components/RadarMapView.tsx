@@ -502,7 +502,7 @@ export const RadarMapView: React.FC<RadarMapViewProps> = ({ onOpenDispatcher }) 
   );
 
   return (
-    <div className="space-y-4">
+    <div className="gb-feature-panel gb-radar-panel space-y-4">
       {/* Header & Controls Bar */}
       <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">

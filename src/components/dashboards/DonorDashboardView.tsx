@@ -247,8 +247,8 @@ export const DonorDashboardView: React.FC<DonorDashboardViewProps> = ({
           ? 'Response recorded: Unavailable.'
           : 'Thank you! Your willingness to donate has been communicated to the hospital coordinator.'
       );
-    } catch {
-      setActionError('Failed to record response.');
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to record response.');
     }
   };
 
@@ -395,9 +395,9 @@ export const DonorDashboardView: React.FC<DonorDashboardViewProps> = ({
   const donorForModal: Donor = toDonorPassObject(profile);
 
   return (
-    <div className="space-y-6">
+    <div className="gb-portal gb-donor-portal space-y-6">
       {/* Donor Banner: Calm, Dignified, Personal */}
-      <div className="bg-gradient-to-r from-red-700 via-red-800 to-rose-900 text-white rounded-2xl p-6 sm:p-7 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="gb-hero gb-hero-donor bg-gradient-to-r from-red-700 via-red-800 to-rose-900 text-white rounded-2xl p-6 sm:p-7 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-600/70 border border-red-500/40 text-xs font-semibold">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />
@@ -453,7 +453,7 @@ export const DonorDashboardView: React.FC<DonorDashboardViewProps> = ({
       )}
 
       {/* Primary Donor Tabs */}
-      <div className="bg-white rounded-xl border border-slate-200 p-2 flex flex-wrap items-center justify-between gap-2 shadow-xs">
+      <div className="gb-scroll-tabs bg-white rounded-xl border border-slate-200 p-2 flex flex-wrap items-center justify-between gap-2 shadow-xs">
         <div className="flex flex-wrap items-center gap-1.5">
           {[
             { id: 'dashboard', label: 'Dashboard Overview' },

@@ -576,9 +576,9 @@ export const AdminVerificationDashboard: React.FC<AdminVerificationDashboardProp
   };
 
   return (
-    <div className="space-y-5">
+    <div className="gb-portal gb-oversight-portal space-y-5">
       {/* Oversight Top Header */}
-      <div className="bg-slate-900 text-white rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="gb-hero gb-hero-trust bg-slate-900 text-white rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs text-emerald-400 font-semibold">
             <ShieldCheck className="w-4 h-4" />

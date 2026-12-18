@@ -588,9 +588,9 @@ export const OrganizationCommunityDashboardView: React.FC<OrganizationCommunityD
   }
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-6">
+    <div className="gb-portal gb-community-portal max-w-[1440px] mx-auto px-4 sm:px-6 py-6">
       {/* Header Banner */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="gb-portal-identity bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-red-700">
@@ -642,9 +642,9 @@ export const OrganizationCommunityDashboardView: React.FC<OrganizationCommunityD
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 items-start">
+      <div className="gb-workspace-layout grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 items-start">
         {/* Sidebar */}
-        <aside className="bg-white border border-slate-200 rounded-2xl p-2.5 flex lg:flex-col gap-1 overflow-x-auto">
+        <aside className="gb-workspace-nav bg-white border border-slate-200 rounded-2xl p-2.5 flex lg:flex-col gap-1 overflow-x-auto">
           {navItems.map((item) => {
             const active = nav === item.key;
             return (

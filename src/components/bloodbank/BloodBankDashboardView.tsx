@@ -150,11 +150,11 @@ export const BloodBankDashboardView: React.FC<BloodBankDashboardViewProps> = ({ 
   const totalReserved = inventory.reduce((sum, i) => sum + i.unitsReserved, 0);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div className="gb-portal gb-bloodbank-portal max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Sidebar */}
         <aside className="lg:col-span-3 space-y-4">
-          <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2">
+          <div className="gb-portal-identity bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-bold uppercase tracking-wider text-red-600">Blood Bank Portal</span>
               <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
@@ -167,7 +167,7 @@ export const BloodBankDashboardView: React.FC<BloodBankDashboardViewProps> = ({ 
             </p>
           </div>
 
-          <nav className="bg-white rounded-2xl border border-slate-200 p-2 shadow-xs space-y-1">
+          <nav className="gb-workspace-nav bg-white rounded-2xl border border-slate-200 p-2 shadow-xs space-y-1">
             {navItems.map((item) => (
               <button
                 key={item.key}

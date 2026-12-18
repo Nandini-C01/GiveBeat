@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   Radio,
   Send,
@@ -96,46 +96,65 @@ export const MatchingDispatcherModal: React.FC<MatchingDispatcherModalProps> = (
     return modeScopedRequests.find((r) => r.id === selectedReqId) || modeScopedRequests[0];
   }, [modeScopedRequests, selectedReqId]);
 
+  const matchingRequest = useMemo(
+    () => activeRequest,
+    [
+      activeRequest?.id,
+      activeRequest?.latitude,
+      activeRequest?.longitude,
+      activeRequest?.bloodTypeNeeded,
+      activeRequest?.componentNeeded,
+      activeRequest?.dataSource,
+    ]
+  );
   const [matchedResults, setMatchedResults] = useState<MatchedDonorResult[]>([]);
   const [matchingLoading, setMatchingLoading] = useState<boolean>(false);
+  const [matchingError, setMatchingError] = useState<string | null>(null);
+  const matchingSearchGeneration = useRef(0);
 
   useEffect(() => {
+    const generation = ++matchingSearchGeneration.current;
     let cancelled = false;
-    if (!activeRequest) {
+    if (!matchingRequest) {
       setMatchedResults([]);
+      setMatchingError(null);
+      setMatchingLoading(false);
       return;
     }
 
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 15000);
     setMatchingLoading(true);
+    setMatchingError(null);
     searchDonorsApi({
-      lat: activeRequest.latitude,
-      lon: activeRequest.longitude,
+      lat: matchingRequest.latitude,
+      lon: matchingRequest.longitude,
       radiusKm: radiusKm,
-      bloodGroup: activeRequest.bloodTypeNeeded,
+      bloodGroup: matchingRequest.bloodTypeNeeded,
       compatibility: 'compatible',
-      plateletOnly: activeRequest.componentNeeded === 'Platelets (Fresh Donor)' ? true : undefined,
-      source: activeRequest.dataSource === 'live' ? 'real' : 'all',
+      plateletOnly: matchingRequest.componentNeeded === 'Platelets (Fresh Donor)' ? true : undefined,
+      source: matchingRequest.dataSource === 'live' ? 'real' : 'all',
       pageSize: 120,
       sort: 'nearest',
-    })
+    }, controller.signal)
       .then((res) => {
         if (cancelled) return;
-        const compatibleGroups = COMPATIBLE_DONORS_FOR_RECIPIENT[activeRequest.bloodTypeNeeded] || [];
+        const compatibleGroups = COMPATIBLE_DONORS_FOR_RECIPIENT[matchingRequest.bloodTypeNeeded] || [];
         const results: MatchedDonorResult[] = (res.items || [])
           .map((donor) => {
             const distanceKm =
               typeof donor.distanceKm === 'number'
                 ? donor.distanceKm
                 : calculateDistanceKm(
-                    activeRequest.latitude,
-                    activeRequest.longitude,
+                    matchingRequest.latitude,
+                    matchingRequest.longitude,
                     donor.latitude,
                     donor.longitude
                   );
-            const isExactMatch = donor.bloodType === activeRequest.bloodTypeNeeded;
+            const isExactMatch = donor.bloodType === matchingRequest.bloodTypeNeeded;
             const eligibility = checkDonorEligibility(donor);
             const plateletOk =
-              activeRequest.componentNeeded !== 'Platelets (Fresh Donor)' ||
+              matchingRequest.componentNeeded !== 'Platelets (Fresh Donor)' ||
               donor.eligibleForPlatelets !== false;
             const travelTimeMinutes = Math.round((distanceKm / 30) * 60) + 5;
 
@@ -168,18 +187,31 @@ export const MatchingDispatcherModal: React.FC<MatchingDispatcherModalProps> = (
 
         setMatchedResults(results);
       })
-      .catch(() => {
+      .catch((err: unknown) => {
         if (cancelled) return;
-        setMatchedResults(getMatchedDonorsForRequest(activeRequest, radiusKm));
+        setMatchingError(
+          controller.signal.aborted
+            ? 'Donor search timed out. Showing locally matched donors instead.'
+            : `Donor search failed: ${err instanceof Error ? err.message : 'Unknown error'}. Showing locally matched donors instead.`
+        );
+        setMatchedResults(getMatchedDonorsForRequest(matchingRequest, radiusKm));
       })
       .finally(() => {
-        if (!cancelled) setMatchingLoading(false);
+        window.clearTimeout(timeout);
+        if (!cancelled && generation === matchingSearchGeneration.current) {
+          setMatchingLoading(false);
+        }
       });
 
     return () => {
       cancelled = true;
+      window.clearTimeout(timeout);
+      controller.abort();
+      if (generation === matchingSearchGeneration.current) {
+        matchingSearchGeneration.current += 1;
+      }
     };
-  }, [activeRequest, radiusKm, getMatchedDonorsForRequest]);
+  }, [matchingRequest, radiusKm, getMatchedDonorsForRequest]);
 
   const eligibleMatched = matchedResults.filter((m) => m.isEligible);
   const cooldownMatched = matchedResults.filter((m) => !m.isEligible);
@@ -247,7 +279,7 @@ export const MatchingDispatcherModal: React.FC<MatchingDispatcherModalProps> = (
   };
 
   return (
-    <div className="space-y-6">
+    <div className="gb-portal gb-sos-portal gb-dispatch-console space-y-6">
       {/* Title & Introduction */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-1">
         <div>
@@ -646,6 +678,11 @@ export const MatchingDispatcherModal: React.FC<MatchingDispatcherModalProps> = (
             </div>
 
             <div className="space-y-2.5 max-h-[640px] overflow-y-auto pr-1">
+              {matchingError && !matchingLoading && (
+                <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                  {matchingError}
+                </div>
+              )}
               {matchingLoading ? (
                 <div className="bg-white p-12 text-center rounded-xl border border-slate-200 space-y-3">
                   <Loader2 className="w-8 h-8 text-red-600 animate-spin mx-auto" />
@@ -727,7 +764,8 @@ export const MatchingDispatcherModal: React.FC<MatchingDispatcherModalProps> = (
                                   donor.id,
                                   'en-route',
                                   travelTimeMinutes,
-                                  `${donor.name} confirmed GiveBeat SOS, en route to hospital.`
+                                  `${donor.name} confirmed GiveBeat SOS, en route to hospital.`,
+                                  donor
                                 );
                               }}
                               className="px-2.5 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-md text-xs font-semibold transition-colors flex items-center gap-1 whitespace-nowrap"

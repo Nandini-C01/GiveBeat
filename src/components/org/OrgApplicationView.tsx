@@ -370,7 +370,7 @@ export const OrgApplicationView: React.FC<OrgApplicationViewProps> = ({
                 </div>
               )}
 
-              <form onSubmit={handleSubmitApplication} className="space-y-6 text-xs">
+              <form onSubmit={handleSubmitApplication} className="gb-form-surface space-y-6 text-xs">
                 {/* STEP 1: ORGANIZATION DETAILS */}
                 {step === 1 && (
                   <div className="space-y-4">
@@ -703,7 +703,7 @@ export const OrgApplicationView: React.FC<OrgApplicationViewProps> = ({
             </p>
           </div>
 
-          <form onSubmit={handleCheckStatus} className="flex gap-2 max-w-lg">
+          <form onSubmit={handleCheckStatus} className="gb-form-surface flex gap-2 max-w-lg">
             <input
               type="text"
               required

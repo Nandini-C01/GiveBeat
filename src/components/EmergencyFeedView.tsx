@@ -200,7 +200,7 @@ export const EmergencyFeedView: React.FC<EmergencyFeedViewProps> = ({
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="gb-portal gb-sos-portal space-y-6">
       {/* Accessibility & Low-Bandwidth Workspace Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-2.5 rounded-xl border border-slate-200 text-xs">
         <div className="flex items-center gap-2 text-slate-600">
@@ -828,7 +828,8 @@ export const EmergencyFeedView: React.FC<EmergencyFeedViewProps> = ({
             return (
               <div
                 key={req.id}
-                className={`bg-white rounded-xl border transition-all overflow-hidden ${
+                data-priority={req.urgency.toLowerCase()}
+                className={`gb-sos-incident bg-white rounded-xl border transition-all overflow-hidden ${
                   req.urgency === 'Critical' && !isFulfilled
                     ? 'border-red-300 ring-1 ring-red-100 shadow-sm'
                     : !isVerified

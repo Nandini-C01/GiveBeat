@@ -208,7 +208,7 @@ export const TrustEngineDashboardPanel: React.FC<TrustEngineDashboardPanelProps>
   const metrics = overview?.metrics;
 
   return (
-    <div className="space-y-5 text-xs">
+    <div className="gb-trust-engine space-y-5 text-xs">
       {/* Restricted Access Governance Banner */}
       <div className="bg-white rounded-xl border border-slate-200 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">

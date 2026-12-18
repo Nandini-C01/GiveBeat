@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   AlertCircle,
@@ -106,6 +106,7 @@ export const HospitalDashboardView: React.FC<HospitalDashboardViewProps> = ({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const dashboardFetchGeneration = useRef(0);
 
   // Create blood request form state
   const [patientName, setPatientName] = useState('');
@@ -141,10 +142,12 @@ export const HospitalDashboardView: React.FC<HospitalDashboardViewProps> = ({
   const [savingProfile, setSavingProfile] = useState(false);
 
   const loadDashboard = useCallback(async () => {
+    const generation = ++dashboardFetchGeneration.current;
     setLoading(true);
     setError(null);
     try {
       const payload = await fetchHospitalDashboardApi(session.token, session.hospitalId);
+      if (generation !== dashboardFetchGeneration.current) return;
       setData(payload);
       setProfileOfficialName(payload.hospital.officialName);
       setProfileRegNo(payload.hospital.registrationNumber);
@@ -154,14 +157,20 @@ export const HospitalDashboardView: React.FC<HospitalDashboardViewProps> = ({
       setProfileAddress(payload.hospital.registeredAddress);
       setProfileWebsite(payload.hospital.website || '');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load hospital workspace.');
+      if (generation === dashboardFetchGeneration.current) {
+        setError(err instanceof Error ? err.message : 'Unable to load hospital workspace.');
+      }
     } finally {
-      setLoading(false);
+      if (generation === dashboardFetchGeneration.current) setLoading(false);
     }
   }, [session.token, session.hospitalId]);
 
   useEffect(() => {
-    loadDashboard();
+    setData(null);
+    void loadDashboard();
+    return () => {
+      dashboardFetchGeneration.current += 1;
+    };
   }, [loadDashboard]);
 
   const canSubmitBloodRequests = Boolean(
@@ -525,9 +534,9 @@ export const HospitalDashboardView: React.FC<HospitalDashboardViewProps> = ({
   const hospital = data.hospital;
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-6">
+    <div className="gb-portal gb-hospital-portal max-w-[1440px] mx-auto px-4 sm:px-6 py-6">
       {/* Header Banner */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="gb-portal-identity bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-red-700">
@@ -598,9 +607,9 @@ export const HospitalDashboardView: React.FC<HospitalDashboardViewProps> = ({
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 items-start">
+      <div className="gb-workspace-layout grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 items-start">
         {/* Left Navigation Sidebar */}
-        <aside className="bg-white border border-slate-200 rounded-2xl p-2.5 flex lg:flex-col gap-1 overflow-x-auto">
+        <aside className="gb-workspace-nav bg-white border border-slate-200 rounded-2xl p-2.5 flex lg:flex-col gap-1 overflow-x-auto">
           {navItems.map((item) => {
             const active = nav === item.key;
             return (

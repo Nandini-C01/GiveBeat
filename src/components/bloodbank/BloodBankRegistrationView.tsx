@@ -119,7 +119,7 @@ export const BloodBankRegistrationView: React.FC<BloodBankRegistrationViewProps>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="gb-form-surface space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
               <label className="block text-xs font-bold text-slate-700 mb-1">Blood Bank Name *</label>

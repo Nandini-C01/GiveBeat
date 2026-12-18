@@ -129,6 +129,7 @@ import {
   verifySignedRequestDocParams,
   verifyStoredRequest,
 } from './server/requestStore.ts';
+import { requestTargetsHospital } from './server/hospitalRequestAccess.ts';
 import {
   clearSyntheticDataset,
   getMapClusters,
@@ -1754,6 +1755,15 @@ async function startServer() {
     return mine[0] || null;
   }
 
+  function getAuthorizedRequestHospitals(claims: AuthSessionClaims): HospitalRecord[] {
+    return getHospitalStore().hospitals.filter(
+      (hospital) =>
+        hospital.status === 'Approved' &&
+        hospital.accountActivated &&
+        isUserHospitalAuthorizedRep(hospital, claims.userId, claims.identifier)
+    );
+  }
+
   app.get('/api/hospital/dashboard', requireAuth, requireRole('HOSPITAL', 'TRUST_REVIEWER'), requireRateLimit('hosp-api', 120, 60_000), (req: AuthenticatedRequest, res) => {
     const hosp =
       (typeof req.query.hospitalId === 'string' && req.auth!.role === 'TRUST_REVIEWER'
@@ -1772,10 +1782,7 @@ async function startServer() {
       .filter(
         (r) =>
           !r.isSynthetic &&
-          (r.hospitalId === hosp.id ||
-            r.hospitalOrgId === hosp.id ||
-            r.createdByUserId === req.auth!.userId ||
-            (!r.hospitalId && !r.hospitalOrgId && r.hospitalName.trim().toLowerCase() === normName))
+          requestTargetsHospital(r, hosp, hospStore.hospitals)
       )
       .map((r) => sanitizeRequestForViewer(r, req.auth!, new Set([hosp.id])));
 
@@ -1870,15 +1877,12 @@ async function startServer() {
       res.status(404).json({ error: 'Hospital record not found.', code: 'NOT_FOUND' });
       return;
     }
-    const normName = hosp.officialName.trim().toLowerCase();
+    const hospStore = getHospitalStore();
     const list = loadStoredRequests()
       .filter(
         (r) =>
           !r.isSynthetic &&
-          (r.hospitalId === hosp.id ||
-            r.hospitalOrgId === hosp.id ||
-            r.createdByUserId === req.auth!.userId ||
-            (!r.hospitalId && !r.hospitalOrgId && r.hospitalName.trim().toLowerCase() === normName))
+          requestTargetsHospital(r, hosp, hospStore.hospitals)
       )
       .map((r) => sanitizeRequestForViewer(r, req.auth!, new Set([hosp.id])));
     res.json({ requests: list });
@@ -5779,21 +5783,24 @@ Return concise JSON fields: summary, missingFields[], inconsistencies[], extract
     const claims = getCallerClaims(req);
     const list = loadStoredRequests();
     const hospStore = getHospitalStore();
-    const approvedHospitalIds = new Set<string>(
-      claims
-        ? hospStore.hospitals
-            .filter(
-              (h) =>
-                h.status === 'Approved' &&
-                h.accountActivated &&
-                isUserHospitalAuthorizedRep(h, claims.userId, claims.identifier)
-            )
-            .map((h) => h.id)
-        : []
-    );
+    const authorizedHospitals = claims ? getAuthorizedRequestHospitals(claims) : [];
+    const approvedHospitalIds = new Set<string>(authorizedHospitals.map((hospital) => hospital.id));
 
     if (claims?.role === 'TRUST_REVIEWER') {
       res.json({ requests: list });
+      return;
+    }
+
+    if (claims?.role === 'HOSPITAL') {
+      const hospitalOwned = list
+        .filter((request) =>
+          !request.isSynthetic &&
+          authorizedHospitals.some((hospital) =>
+            requestTargetsHospital(request, hospital, hospStore.hospitals)
+          )
+        )
+        .map((r) => sanitizeRequestForViewer(r, claims, approvedHospitalIds));
+      res.json({ requests: hospitalOwned });
       return;
     }
 
@@ -5804,16 +5811,28 @@ Return concise JSON fields: summary, missingFields[], inconsistencies[], extract
     res.json({ requests: eligiblePublic });
   });
 
-  // Hospital's strictly scoped blood requests (submissions targeting or owned by caller Hospital / Blood Bank)
+  // Hospital requests explicitly targeted to a facility the caller represents
   app.get('/api/requests/my', requireAuth, requireRole('HOSPITAL', 'TRUST_REVIEWER'), requireRateLimit('requests-read', 120, 60_000), (req: AuthenticatedRequest, res) => {
     const hosp = resolveCallerHospital(req);
-    const approvedHospitalIds = new Set<string>(hosp && hosp.status === 'Approved' ? [hosp.id] : []);
+    const hospStore = getHospitalStore();
+    const authorizedHospitals = getAuthorizedRequestHospitals(req.auth!);
+    const approvedHospitalIds = new Set<string>(authorizedHospitals.map((hospital) => hospital.id));
     const mine = loadStoredRequests()
-      .filter(
-        (r) =>
-          r.createdByUserId === req.auth!.userId ||
-          (hosp && (r.hospitalId === hosp.id || r.hospitalOrgId === hosp.id))
-      )
+      .filter((request) => {
+        if (req.auth!.role === 'HOSPITAL') {
+          return (
+            !request.isSynthetic &&
+            authorizedHospitals.some((hospital) =>
+              requestTargetsHospital(request, hospital, hospStore.hospitals)
+            )
+          );
+        }
+        return (
+          request.createdByUserId === req.auth!.userId ||
+          (hosp &&
+            (request.hospitalId === hosp.id || request.hospitalOrgId === hosp.id))
+        );
+      })
       .map((r) => sanitizeRequestForViewer(r, req.auth!, approvedHospitalIds));
     res.json({ requests: mine });
   });
@@ -5869,21 +5888,24 @@ Return concise JSON fields: summary, missingFields[], inconsistencies[], extract
       return;
     }
     const hospStore = getHospitalStore();
-    const approvedHospitalIds = new Set<string>(
-      hospStore.hospitals
-        .filter(
-          (h) =>
-            h.status === 'Approved' &&
-            isUserHospitalAuthorizedRep(h, req.auth!.userId, req.auth!.identifier)
-        )
-        .map((h) => h.id)
-    );
+    const authorizedHospitals = getAuthorizedRequestHospitals(req.auth!);
+    const approvedHospitalIds = new Set<string>(authorizedHospitals.map((hospital) => hospital.id));
     const isReviewer = req.auth!.role === 'TRUST_REVIEWER';
     const isOwner = existing.createdByUserId === req.auth!.userId;
     const hospRef = existing.hospitalId || existing.hospitalOrgId;
     const isTargetApprovedHosp = Boolean(hospRef && approvedHospitalIds.has(hospRef));
+    const isAuthorizedHospitalRequest =
+      req.auth!.role === 'HOSPITAL' &&
+      authorizedHospitals.some((hospital) =>
+        requestTargetsHospital(existing, hospital, hospStore.hospitals)
+      );
 
-    if (!isReviewer && !isOwner && !isTargetApprovedHosp) {
+    const canInspect =
+      isReviewer ||
+      (req.auth!.role === 'HOSPITAL'
+        ? isAuthorizedHospitalRequest
+        : isOwner || isTargetApprovedHosp);
+    if (!canInspect) {
       res.status(403).json({
         error: 'Forbidden: you do not have permission to inspect this blood request dossier.',
         code: 'FORBIDDEN_IDOR',

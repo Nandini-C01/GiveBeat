@@ -153,9 +153,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col lg:flex-row bg-[#FFFFFF] text-[#202124] overflow-x-hidden">
+    <div className="gb-auth-screen min-h-screen w-full flex flex-col lg:flex-row bg-[#FFFFFF] text-[#202124] overflow-x-hidden">
       {/* LEFT SIDE (55%): Emotional Branding & Visual Storytelling */}
-      <section className="relative lg:w-[55%] w-full min-h-[380px] lg:min-h-screen flex flex-col justify-between px-6 py-8 sm:px-12 sm:py-12 lg:px-16 lg:py-14 overflow-hidden bg-gradient-to-br from-[#FFFFFF] via-[#FFF0F2] to-[#FFE1E6]">
+      <section className="gb-auth-hero relative lg:w-[55%] w-full min-h-[380px] lg:min-h-screen flex flex-col justify-between px-6 py-8 sm:px-12 sm:py-12 lg:px-16 lg:py-14 overflow-hidden bg-gradient-to-br from-[#FFFFFF] via-[#FFF0F2] to-[#FFE1E6]">
         {/* Subtle Moving Ambient Gradient Blobs */}
         <div
           aria-hidden="true"
@@ -383,7 +383,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       </section>
 
       {/* RIGHT SIDE (45%): Minimal, Glassmorphism-Inspired Login Card */}
-      <section className="relative lg:w-[45%] w-full flex-1 flex flex-col justify-center items-center px-5 py-10 sm:px-10 lg:px-14 bg-gradient-to-b from-[#FFF9FA] via-[#FFFFFF] to-[#FFF0F2]/60">
+      <section className="gb-auth-panel relative lg:w-[45%] w-full flex-1 flex flex-col justify-center items-center px-5 py-10 sm:px-10 lg:px-14 bg-gradient-to-b from-[#FFF9FA] via-[#FFFFFF] to-[#FFF0F2]/60">
         {/* Soft ambient glow behind the card */}
         <div
           aria-hidden="true"
@@ -402,7 +402,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-10 w-full max-w-md bg-white/85 backdrop-blur-xl rounded-3xl border border-white shadow-[0_24px_60px_-15px_rgba(183,28,50,0.14),0_0_0_1px_rgba(230,57,70,0.08)] p-7 sm:p-9"
+          className="gb-auth-card relative z-10 w-full max-w-md bg-white/85 backdrop-blur-xl rounded-3xl border border-white shadow-[0_24px_60px_-15px_rgba(183,28,50,0.14),0_0_0_1px_rgba(230,57,70,0.08)] p-7 sm:p-9"
         >
           {/* Card Header */}
           <div className="space-y-1.5 mb-6">

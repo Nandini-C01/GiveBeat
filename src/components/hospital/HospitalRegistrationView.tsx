@@ -315,7 +315,7 @@ export const HospitalRegistrationView: React.FC<HospitalRegistrationViewProps> =
 
       {/* Application Status Lookup Strip */}
       <div className="bg-white border border-slate-200 rounded-2xl p-5">
-        <form onSubmit={handleLookup} className="flex flex-col sm:flex-row sm:items-center gap-3">
+        <form onSubmit={handleLookup} className="gb-form-surface flex flex-col sm:flex-row sm:items-center gap-3">
           <div className="flex-1">
             <label htmlFor="hosp-lookup" className="block text-xs font-semibold text-slate-700 mb-1">
               Check Existing Application Status
@@ -381,7 +381,7 @@ export const HospitalRegistrationView: React.FC<HospitalRegistrationViewProps> =
             </div>
           )}
 
-          <form onSubmit={handleActivateSubmit} className="space-y-4">
+          <form onSubmit={handleActivateSubmit} className="gb-form-surface space-y-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
                 One-Time Activation Token *
@@ -542,7 +542,7 @@ export const HospitalRegistrationView: React.FC<HospitalRegistrationViewProps> =
           </div>
         </div>
       ) : (
-        <form onSubmit={handleRegisterSubmit} className="space-y-6">
+        <form onSubmit={handleRegisterSubmit} className="gb-form-surface space-y-6">
           {regError && (
             <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
   Donor,
   BloodType,
@@ -96,7 +96,8 @@ interface BloodContextType {
     donorId: string,
     status: 'accepted' | 'en-route' | 'arrived' | 'donated',
     etaMinutes?: number,
-    note?: string
+    note?: string,
+    donorRecord?: Donor
   ) => void;
   fulfillRequest: (requestId: string) => void;
   dismissNotification: (id: string) => void;
@@ -126,7 +127,8 @@ const BloodContext = createContext<BloodContextType | undefined>(undefined);
 
 const STORAGE_KEYS = {
   DONORS: 'givebeat_donors_v3',
-  REQUESTS: 'givebeat_requests_v3',
+  REQUESTS: 'givebeat_requests_v4',
+  LEGACY_REQUESTS: 'givebeat_requests_v3',
   NOTIFICATIONS: 'givebeat_notifications_v3',
   LANGUAGE: 'givebeat_lang_v2',
   LOW_BANDWIDTH: 'givebeat_lite_v2',
@@ -240,8 +242,28 @@ export const BloodProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [lastSyncedCity, setLastSyncedCity] = useState<string | null>('Bengaluru');
   const [authToken, setAuthToken] = useState<string | null>(null);
   const [authRole, setAuthRole] = useState<string | null>(null);
+  const authTokenRef = useRef<string | null>(null);
+  const authRoleRef = useRef<string | null>(null);
 
   const syncAuthSession = useCallback((token: string | null, role?: string | null) => {
+    if (authTokenRef.current !== token) {
+      authTokenRef.current = token;
+      if (
+        authRoleRef.current === 'HOSPITAL' ||
+        authRoleRef.current === 'TRUST_REVIEWER' ||
+        role === 'HOSPITAL' ||
+        role === 'TRUST_REVIEWER'
+      ) {
+        setRequests([]);
+        setSelectedRequestId(null);
+        try {
+          localStorage.removeItem(STORAGE_KEYS.REQUESTS);
+        } catch {
+          // ignore
+        }
+      }
+    }
+    authRoleRef.current = role || null;
     setAuthToken(token);
     setAuthRole(role || null);
   }, []);
@@ -259,12 +281,18 @@ export const BloodProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const refreshRequests = useCallback(async () => {
     try {
+      const requestToken = authToken;
       const headers: Record<string, string> = {};
-      if (authToken) headers.Authorization = `Bearer ${authToken}`;
+      if (requestToken) headers.Authorization = `Bearer ${requestToken}`;
       const res = await fetch('/api/requests', { headers });
       if (!res.ok) return;
       const data = await res.json();
       if (!data || !Array.isArray(data.requests)) return;
+      if (authTokenRef.current !== requestToken) return;
+      if (authRole === 'HOSPITAL') {
+        setRequests(data.requests as EmergencyRequest[]);
+        return;
+      }
       setRequests((prev) => {
         const map = new Map<string, EmergencyRequest>();
         for (const r of prev) map.set(r.id, r);
@@ -276,7 +304,7 @@ export const BloodProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } catch {
       // ignore network error during request refresh
     }
-  }, [authToken]);
+  }, [authRole, authToken]);
 
   // Check server health & whether live Gemini API mode is enabled
   useEffect(() => {
@@ -317,24 +345,6 @@ export const BloodProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         // Ignore network error during initial donor hydration
       });
 
-    // Hydrate any backend-persisted requests
-    fetch('/api/requests')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (cancelled || !data || !Array.isArray(data.requests) || data.requests.length === 0) return;
-        setRequests((prev) => {
-          const map = new Map<string, EmergencyRequest>();
-          for (const r of prev) map.set(r.id, r);
-          for (const r of data.requests as EmergencyRequest[]) {
-            map.set(r.id, { ...(map.get(r.id) || {}), ...r });
-          }
-          return Array.from(map.values());
-        });
-      })
-      .catch(() => {
-        // Ignore network error during initial request hydration
-      });
-
     refreshRequests();
     refreshStatsSummary();
 
@@ -364,11 +374,16 @@ export const BloodProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   useEffect(() => {
     try {
+      localStorage.removeItem(STORAGE_KEYS.LEGACY_REQUESTS);
+      if (authRole === 'HOSPITAL' || authRole === 'TRUST_REVIEWER') {
+        localStorage.removeItem(STORAGE_KEYS.REQUESTS);
+        return;
+      }
       localStorage.setItem(STORAGE_KEYS.REQUESTS, JSON.stringify(requests));
     } catch {
       // ignore
     }
-  }, [requests]);
+  }, [requests, authRole]);
 
   useEffect(() => {
     try {
@@ -844,14 +859,15 @@ export const BloodProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       donorId: string,
       status: 'accepted' | 'en-route' | 'arrived' | 'donated',
       etaMinutes?: number,
-      note?: string
+      note?: string,
+      donorRecord?: Donor
     ) => {
       const targetReq = requests.find((r) => r.id === requestId);
 
       setRequests((prev) =>
         prev.map((req) => {
           if (req.id === requestId) {
-            const donorObj = donors.find((d) => d.id === donorId);
+            const donorObj = donorRecord || donors.find((d) => d.id === donorId);
             const existingIdx = req.responses.findIndex((r) => r.donorId === donorId);
 
             const updatedResponses = [...req.responses];
