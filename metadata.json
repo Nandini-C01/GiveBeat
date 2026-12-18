@@ -1,0 +1,6 @@
+{
+  "name": "HemaLink - Community Blood Donor Registry & Emergency Request System",
+  "description": "Local blood donor registry and real-time emergency request system that matches and alerts compatible donors based on blood type and geographic proximity.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

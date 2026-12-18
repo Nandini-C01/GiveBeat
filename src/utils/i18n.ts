@@ -1,0 +1,192 @@
+export type AppLanguage = 'en' | 'kn' | 'hi' | 'ta' | 'te' | 'ml' | 'mr';
+
+export const LANGUAGE_LABELS: Record<AppLanguage, string> = {
+  en: 'English',
+  kn: 'ಕನ್ನಡ',
+  hi: 'हिन्दी',
+  ta: 'தமிழ்',
+  te: 'తెలుగు',
+  ml: 'മലയാളം',
+  mr: 'मराठी',
+};
+
+export const TRANSLATIONS: Record<
+  AppLanguage,
+  {
+    navFeed: string;
+    navRegistry: string;
+    navDispatcher: string;
+    navRadar: string;
+    navMatrix: string;
+    navOrgs: string;
+    btnJoinRegistry: string;
+    btnSosRequest: string;
+    bannerCritical: string;
+    bannerMatchCta: string;
+    lowBandwidthOn: string;
+    lowBandwidthOff: string;
+    feedActiveRequests: string;
+    feedRegisteredDonors: string;
+    feedUnitsSupplied: string;
+    feedFastDispatch: string;
+    verifiedLabel: string;
+    pendingVerifyLabel: string;
+    verifyAction: string;
+    matchDispatchAction: string;
+  }
+> = {
+  en: {
+    navFeed: 'Emergency Feed',
+    navRegistry: 'Donor Registry',
+    navDispatcher: 'SOS Match & Notify',
+    navRadar: 'Proximity Radar',
+    navMatrix: 'Compatibility Matrix',
+    navOrgs: 'Orgs & Camps',
+    btnJoinRegistry: 'Join Registry',
+    btnSosRequest: 'SOS Request',
+    bannerCritical: 'Critical Blood Request',
+    bannerMatchCta: 'Match & Broadcast SOS',
+    lowBandwidthOn: 'Lite Mode On',
+    lowBandwidthOff: 'Lite Mode',
+    feedActiveRequests: 'Active Requests',
+    feedRegisteredDonors: 'Registered Donors',
+    feedUnitsSupplied: 'Units Supplied',
+    feedFastDispatch: 'Fast SOS Dispatch',
+    verifiedLabel: 'Hospital Verified',
+    pendingVerifyLabel: 'Awaiting Verification',
+    verifyAction: 'Verify Requisition',
+    matchDispatchAction: 'Match & Dispatch SOS',
+  },
+  hi: {
+    navFeed: 'आपातकालीन फ़ीड',
+    navRegistry: 'रक्तदाता सूची',
+    navDispatcher: 'SOS मिलान और अलर्ट',
+    navRadar: 'निकटता रडार',
+    navMatrix: 'रक्त संगतता',
+    navOrgs: 'संस्थाएं और शिविर',
+    btnJoinRegistry: 'रक्तदाता बनें',
+    btnSosRequest: 'आपातकालीन अनुरोध',
+    bannerCritical: 'अत्यावश्यक रक्त अनुरोध',
+    bannerMatchCta: 'मिलान करें और SOS भेजें',
+    lowBandwidthOn: 'लाइट मोड चालू',
+    lowBandwidthOff: 'लाइट मोड',
+    feedActiveRequests: 'सक्रिय अनुरोध',
+    feedRegisteredDonors: 'पंजीकृत दाता',
+    feedUnitsSupplied: 'उपलब्ध यूनिट',
+    feedFastDispatch: 'त्वरित SOS प्रेषण',
+    verifiedLabel: 'अस्पताल सत्यापित',
+    pendingVerifyLabel: 'सत्यापन प्रतीक्षित',
+    verifyAction: 'अनुरोध सत्यापित करें',
+    matchDispatchAction: 'मिलान और अलर्ट भेजें',
+  },
+  ta: {
+    navFeed: 'அவசர தேவைகள்',
+    navRegistry: 'தானம் செய்வோர்',
+    navDispatcher: 'SOS பொருத்தம் & எச்சரிக்கை',
+    navRadar: 'அருகிலுள்ள வரைபடம்',
+    navMatrix: 'இரத்தப் பொருத்தம்',
+    navOrgs: 'அமைப்புகள் & முகாம்கள்',
+    btnJoinRegistry: 'பதிவு செய்க',
+    btnSosRequest: 'அவசர கோரிக்கை',
+    bannerCritical: 'மிக அவசர இரத்தத் தேவை',
+    bannerMatchCta: 'பொருத்தி SOS அனுப்பு',
+    lowBandwidthOn: 'குறைந்த தரவு பயன்முறை',
+    lowBandwidthOff: 'லைட் பயன்முறை',
+    feedActiveRequests: 'செயலில் உள்ளவை',
+    feedRegisteredDonors: 'பதிவு பெற்றோர்',
+    feedUnitsSupplied: 'வழங்கப்பட்ட அலகுகள்',
+    feedFastDispatch: 'விரைவு SOS',
+    verifiedLabel: 'மருத்துவமனை சரிபார்த்தது',
+    pendingVerifyLabel: 'சரிபார்ப்பு நிலுவையில்',
+    verifyAction: 'கோரிக்கையை சரிபார்',
+    matchDispatchAction: 'பொருத்தி எச்சரிக்கை அனுப்பு',
+  },
+  te: {
+    navFeed: 'అత్యవసర అభ్యర్థనలు',
+    navRegistry: 'దాతల రిజిస్ట్రీ',
+    navRadar: 'సమీప రాడార్',
+    navDispatcher: 'SOS మ్యాచ్ & అలర్ట్',
+    navMatrix: 'రక్త సరిపోలిక',
+    navOrgs: 'సంస్థలు & శిబిరాలు',
+    btnJoinRegistry: 'దాతగా చేరండి',
+    btnSosRequest: 'అత్యవసర అభ్యర్థన',
+    bannerCritical: 'అత్యవసర రక్త అభ్యర్థన',
+    bannerMatchCta: 'మ్యాచ్ చేసి SOS పంపండి',
+    lowBandwidthOn: 'లైట్ మోడ్ ఆన్',
+    lowBandwidthOff: 'లైట్ మోడ్',
+    feedActiveRequests: 'యాక్టివ్ అభ్యర్థనలు',
+    feedRegisteredDonors: 'నమోదిత దాతలు',
+    feedUnitsSupplied: 'సరఫరా యూనిట్లు',
+    feedFastDispatch: 'వేగవంతమైన SOS',
+    verifiedLabel: 'ఆసుపత్రి ధృవీకరించబడింది',
+    pendingVerifyLabel: 'ధృవీకరణ పెండింగ్‌లో ఉంది',
+    verifyAction: 'అభ్యర్థనను ధృవీకరించండి',
+    matchDispatchAction: 'మ్యాచ్ & SOS పంపండి',
+  },
+  kn: {
+    navFeed: 'ತುರ್ತು ಬೇಡಿಕೆಗಳು',
+    navRegistry: 'ರಕ್ತದಾನಿಗಳ ಪಟ್ಟಿ',
+    navDispatcher: 'SOS ಹೊಂದಾಣಿಕೆ ಮತ್ತು ಎಚ್ಚರಿಕೆ',
+    navRadar: 'ಸಮೀಪದ ರಾಡಾರ್',
+    navMatrix: 'ರಕ್ತ ಹೊಂದಾಣಿಕೆ',
+    navOrgs: 'ಸಂಸ್ಥೆಗಳು ಮತ್ತು ಶಿಬಿರಗಳು',
+    btnJoinRegistry: 'ದಾನಿಯಾಗಿ ಸೇರಿ',
+    btnSosRequest: 'ತುರ್ತು ವಿನಂತಿ',
+    bannerCritical: 'ಅತ್ಯಂತ ತುರ್ತು ರಕ್ತದ ಬೇಡಿಕೆ',
+    bannerMatchCta: 'ಹೊಂದಿಸಿ SOS ಕಳುಹಿಸಿ',
+    lowBandwidthOn: 'ಲೈಟ್ ಮೋಡ್ ಆನ್',
+    lowBandwidthOff: 'ಲೈಟ್ ಮೋಡ್',
+    feedActiveRequests: 'ಸಕ್ರಿಯ ಬೇಡಿಕೆಗಳು',
+    feedRegisteredDonors: 'ನೋಂದಾಯಿತ ದಾನಿಗಳು',
+    feedUnitsSupplied: 'ಪೂರೈಸಿದ ಘಟಕಗಳು',
+    feedFastDispatch: 'ವೇಗದ SOS ರವಾನೆ',
+    verifiedLabel: 'ಆಸ್ಪತ್ರೆ ದೃಢೀಕರಿಸಿದೆ',
+    pendingVerifyLabel: 'ದೃಢೀಕರಣ ಬಾಕಿ ಇದೆ',
+    verifyAction: 'ವಿನಂತಿ ದೃಢೀಕರಿಸಿ',
+    matchDispatchAction: 'ಹೊಂದಿಸಿ SOS ಕಳುಹಿಸಿ',
+  },
+  ml: {
+    navFeed: 'അടിയന്തര ആവശ്യങ്ങൾ',
+    navRegistry: 'രക്തദാതാക്കളുടെ പട്ടിക',
+    navDispatcher: 'SOS പൊരുത്തവും മുന്നറിയിപ്പും',
+    navRadar: 'സമീപ റഡാർ',
+    navMatrix: 'രക്ത ചേർച്ച പട്ടിക',
+    navOrgs: 'സ്ഥാപനങ്ങളും ക്യാമ്പുകളും',
+    btnJoinRegistry: 'രക്തദാതാവാകൂ',
+    btnSosRequest: 'അടിയന്തര അഭ്യർത്ഥന',
+    bannerCritical: 'അതീവ ഗുരുതര രക്ത ആവശ്യകത',
+    bannerMatchCta: 'പൊരുത്തപ്പെടുത്തി SOS അയക്കുക',
+    lowBandwidthOn: 'ലൈറ്റ് മോഡ് ഓൺ',
+    lowBandwidthOff: 'ലൈറ്റ് മോഡ്',
+    feedActiveRequests: 'സജീവ അഭ്യർത്ഥനകൾ',
+    feedRegisteredDonors: 'രജിസ്റ്റർ ചെയ്ത ദാതാക്കൾ',
+    feedUnitsSupplied: 'ലഭ്യമാക്കിയ യൂണിറ്റുകൾ',
+    feedFastDispatch: 'വേഗത്തിലുള്ള SOS',
+    verifiedLabel: 'ആശുപത്രി സാക്ഷ്യപ്പെടുത്തിയത്',
+    pendingVerifyLabel: 'പരിശോധന കാത്തിരിക്കുന്നു',
+    verifyAction: 'അഭ്യർത്ഥന പരിശോധിക്കുക',
+    matchDispatchAction: 'പൊരുത്തപ്പെടുത്തി SOS അയക്കുക',
+  },
+  mr: {
+    navFeed: 'तातडीच्या विनंत्या',
+    navRegistry: 'रक्तदाता नोंदणी',
+    navDispatcher: 'SOS जुळणी व सूचना',
+    navRadar: 'जवळील रडार',
+    navMatrix: 'रक्त सुसंगतता',
+    navOrgs: 'संस्था व शिबिरे',
+    btnJoinRegistry: 'रक्तदाता व्हा',
+    btnSosRequest: 'तातडीची विनंती',
+    bannerCritical: 'अत्यंत तातडीची रक्त गरज',
+    bannerMatchCta: 'जुळवा व SOS पाठवा',
+    lowBandwidthOn: 'लाइट मोड सुरू',
+    lowBandwidthOff: 'लाइट मोड',
+    feedActiveRequests: 'सक्रिय विनंत्या',
+    feedRegisteredDonors: 'नोंदणीकृत दाते',
+    feedUnitsSupplied: 'पुरवलेल्या युनिट्स',
+    feedFastDispatch: 'जलद SOS प्रेषण',
+    verifiedLabel: 'रुग्णालय प्रमाणित',
+    pendingVerifyLabel: 'पडताळणी प्रलंबित',
+    verifyAction: 'विनंती प्रमाणित करा',
+    matchDispatchAction: 'जुळवा व SOS पाठवा',
+  },
+};
