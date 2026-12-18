@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
+import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
 import {
   Mail,
   Lock,
@@ -12,6 +12,12 @@ import {
   Heart,
   Building2,
   ShieldCheck,
+  Droplet,
+  HeartHandshake,
+  Hospital,
+  UsersRound,
+  BadgeCheck,
+  ArrowDown,
 } from 'lucide-react';
 import {
   AdminConfigStatus,
@@ -63,6 +69,33 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [forgotInfoVisible, setForgotInfoVisible] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [adminStatus, setAdminStatus] = useState<AdminConfigStatus | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const pointerTiltX = useMotionValue(0);
+  const pointerTiltY = useMotionValue(0);
+  const smoothTiltX = useSpring(pointerTiltX, { stiffness: 90, damping: 18 });
+  const smoothTiltY = useSpring(pointerTiltY, { stiffness: 90, damping: 18 });
+
+  const handleHeroPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (prefersReducedMotion || event.pointerType !== 'mouse') return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const normalizedX = (event.clientX - bounds.left) / bounds.width - 0.5;
+    const normalizedY = (event.clientY - bounds.top) / bounds.height - 0.5;
+    pointerTiltX.set(-normalizedY * 12);
+    pointerTiltY.set(normalizedX * 14);
+  };
+
+  const resetHeroPointer = () => {
+    pointerTiltX.set(0);
+    pointerTiltY.set(0);
+  };
+
+  const startDonorSignup = () => {
+    setMode('signup');
+    setSelectedAccountType('DONOR');
+    setValidationError(null);
+    setForgotInfoVisible(false);
+    document.getElementById('givebeat-auth-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
 
   const switchToAdminMode = async () => {
     setMode('admin');
@@ -153,9 +186,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   };
 
   return (
-    <div className="gb-auth-screen min-h-screen w-full flex flex-col lg:flex-row bg-[#FFFFFF] text-[#202124] overflow-x-hidden">
+    <div className="gb-auth-screen gb-landing-page w-full bg-[#FFFFFF] text-[#202124] overflow-x-hidden">
       {/* LEFT SIDE (55%): Emotional Branding & Visual Storytelling */}
-      <section className="gb-auth-hero relative lg:w-[55%] w-full min-h-[380px] lg:min-h-screen flex flex-col justify-between px-6 py-8 sm:px-12 sm:py-12 lg:px-16 lg:py-14 overflow-hidden bg-gradient-to-br from-[#FFFFFF] via-[#FFF0F2] to-[#FFE1E6]">
+      <section className="gb-auth-hero gb-landing-hero relative w-full min-h-[380px] flex flex-col justify-between px-6 py-8 sm:px-12 sm:py-12 lg:px-16 lg:py-14 overflow-hidden">
         {/* Subtle Moving Ambient Gradient Blobs */}
         <div
           aria-hidden="true"
@@ -269,56 +302,101 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 />
               </svg>
             </div>
-            <span className="text-xl font-extrabold tracking-tight text-[#202124]">
+            <span className="gb-landing-brand text-xl font-extrabold tracking-tight text-[#202124]">
               Give <span className="text-[#E63946]">Beat</span>
             </span>
           </div>
 
-          <span className="lg:hidden text-[11px] font-medium text-[#777777] tracking-wide">
+          <span className="gb-landing-demo lg:hidden text-[11px] font-medium text-[#777777] tracking-wide">
             Demo Prototype
           </span>
         </motion.div>
 
-        {/* Center Visual Storytelling & Abstract Heart Illustration */}
-        <div className="relative z-10 my-auto py-8 lg:py-0 max-w-xl">
-          {/* Abstract Heart + Waveform Illustration */}
+        {/* Center Visual Storytelling & 3D Blood Drop */}
+        <div className="gb-landing-story relative z-10 my-auto py-7 lg:py-0 max-w-2xl">
           <motion.div
-            initial={{ opacity: 0, scale: 0.94 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="mb-8 hidden sm:flex items-center gap-6"
+            initial={{ opacity: 0, scale: 0.94, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+            className="gb-drop-stage relative mx-auto mb-2"
+            onPointerMove={handleHeroPointerMove}
+            onPointerLeave={resetHeroPointer}
           >
-            <div className="relative w-28 h-28 flex items-center justify-center shrink-0">
-              {/* Soft concentric halo rings */}
-              <div className="absolute inset-0 rounded-full bg-[#E63946]/10 scale-110" />
-              <div className="absolute inset-2 rounded-full bg-white/80 backdrop-blur-md border border-[#E63946]/15 shadow-sm" />
-              <svg
-                viewBox="0 0 80 80"
-                className="relative w-16 h-16 animate-pulse-heart"
-                fill="none"
-                aria-hidden="true"
-              >
+            <div className="gb-drop-atmosphere" aria-hidden="true" />
+            <div className="gb-drop-orbit gb-drop-orbit-one" aria-hidden="true" />
+            <div className="gb-drop-orbit gb-drop-orbit-two" aria-hidden="true" />
+            <motion.div
+              className="gb-drop-assembly"
+              style={{ rotateX: smoothTiltX, rotateY: smoothTiltY }}
+              aria-hidden="true"
+            >
+              <div className="gb-drop-shadow" />
+              <div className="gb-drop-backplate" />
+              <svg className="gb-drop-art" viewBox="0 0 300 330" fill="none">
                 <defs>
-                  <linearGradient id="heroHeartGrad" x1="10" y1="10" x2="70" y2="70" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor="#E63946" />
-                    <stop offset="100%" stopColor="#B71C32" />
+                  <linearGradient id="gb-drop-fill" x1="74" y1="44" x2="238" y2="268" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#FF8793" />
+                    <stop offset=".32" stopColor="#E7455C" />
+                    <stop offset=".72" stopColor="#C41F3E" />
+                    <stop offset="1" stopColor="#7E142D" />
                   </linearGradient>
+                  <linearGradient id="gb-drop-gloss" x1="89" y1="79" x2="159" y2="232" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#FFF8F5" stopOpacity=".78" />
+                    <stop offset="1" stopColor="#FFD5D8" stopOpacity=".04" />
+                  </linearGradient>
+                  <linearGradient id="gb-drop-edge" x1="79" y1="87" x2="228" y2="234" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#FFE7E6" stopOpacity=".95" />
+                    <stop offset=".45" stopColor="#F87E8A" stopOpacity=".12" />
+                    <stop offset="1" stopColor="#64132B" stopOpacity=".72" />
+                  </linearGradient>
+                  <filter id="gb-drop-shadow" x="16" y="12" width="268" height="318" colorInterpolationFilters="sRGB" filterUnits="userSpaceOnUse">
+                    <feGaussianBlur stdDeviation="13" />
+                  </filter>
                 </defs>
                 <path
-                  d="M40 67C40 67 12 49 12 28.5C12 19.4 19.2 12.5 28 12.5C33.2 12.5 37.8 15.1 40 19.2C42.2 15.1 46.8 12.5 52 12.5C60.8 12.5 68 19.4 68 28.5C68 49 40 67 40 67Z"
-                  fill="url(#heroHeartGrad)"
+                  d="M150 31C132 62 70 123 70 187C70 244 105 283 150 283C195 283 230 244 230 187C230 123 168 62 150 31Z"
+                  fill="url(#gb-drop-fill)"
+                  stroke="url(#gb-drop-edge)"
+                  strokeWidth="2"
                 />
                 <path
-                  d="M20 37H29.5L34 27L40.5 47.5L46 32.5L49.5 37H60"
-                  stroke="#FFFFFF"
-                  strokeWidth="2.8"
+                  d="M150 31C132 62 70 123 70 187C70 244 105 283 150 283C195 283 230 244 230 187C230 123 168 62 150 31Z"
+                  fill="url(#gb-drop-fill)"
+                  filter="url(#gb-drop-shadow)"
+                  opacity=".3"
+                />
+                <path
+                  d="M130 91C111 118 92 147 91 179C90 204 101 223 118 232"
+                  stroke="url(#gb-drop-gloss)"
+                  strokeWidth="13"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M92 181H126L139 160L154 204L171 174L181 184H209"
+                  stroke="#FFF8F5"
+                  strokeOpacity=".94"
+                  strokeWidth="5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
+                <path
+                  d="M150 31C132 62 70 123 70 187C70 244 105 283 150 283C195 283 230 244 230 187C230 123 168 62 150 31Z"
+                  stroke="white"
+                  strokeOpacity=".2"
+                  strokeWidth="1"
+                />
               </svg>
+              <span className="gb-drop-core-light" />
+            </motion.div>
+            <div className="gb-glass-card gb-glass-card-left">
+              <span className="gb-glass-icon"><HeartHandshake className="h-4 w-4" /></span>
+              <span><strong>People, connected</strong><small>Care moves through community</small></span>
             </div>
-
-            <div className="h-px flex-1 bg-gradient-to-r from-[#E63946]/35 via-[#E63946]/15 to-transparent" />
+            <div className="gb-glass-card gb-glass-card-right">
+              <span className="gb-glass-icon gb-glass-icon-green"><BadgeCheck className="h-4 w-4" /></span>
+              <span><strong>Built on trust</strong><small>Verified care partners</small></span>
+            </div>
+            <span className="gb-drop-caption">ONE GIFT. A WORLD OF HOPE.</span>
           </motion.div>
 
           {/* Emotional Display Headline */}
@@ -328,16 +406,27 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             transition={{ duration: 0.55, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
             className="space-y-4"
           >
-            <h1 className="text-3xl sm:text-4xl lg:text-[2.85rem] font-extrabold tracking-tight text-[#202124] leading-[1.12] [text-wrap:balance]">
-              Every Beat Deserves{' '}
-              <span className="bg-gradient-to-r from-[#E63946] to-[#B71C32] bg-clip-text text-transparent">
-                Another Chance.
+            <h1 className="text-3xl sm:text-4xl lg:text-[3.4rem] font-extrabold tracking-tight text-[#202124] leading-[1.06] [text-wrap:balance]">
+              A little help can{' '}
+              <span className="gb-headline-highlight">
+                change a life.
               </span>
             </h1>
-            <p className="text-base sm:text-lg text-[#5F6368] leading-relaxed max-w-md font-medium">
-              Connecting generous hearts with lives waiting for hope.
+            <p className="text-base sm:text-lg text-[#5F6368] leading-relaxed max-w-xl font-medium">
+              GiveBeat brings donors, hospitals, blood banks and community partners together around real blood needs—so the right people can respond when it matters.
             </p>
           </motion.div>
+          <div className="gb-hero-actions relative z-10 mt-6 flex flex-wrap items-center gap-3">
+            <button type="button" onClick={startDonorSignup} className="gb-landing-button gb-landing-button-primary">
+              <Heart className="h-4 w-4" />
+              Become a Donor
+              <ArrowRight className="h-4 w-4" />
+            </button>
+            <a href="#givebeat-how-it-works" className="gb-landing-button gb-landing-button-secondary">
+              Find Blood
+              <ArrowDown className="h-4 w-4" />
+            </a>
+          </div>
         </div>
 
         {/* Bottom: Floating Community Reflections */}
@@ -345,7 +434,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4"
+          className="gb-landing-reflections relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4"
         >
           <div className="bg-white/75 backdrop-blur-md border border-white/90 rounded-2xl px-4 py-3.5 shadow-[0_8px_24px_-12px_rgba(183,28,50,0.16)] animate-float-gentle">
             <span className="block text-sm font-bold text-[#202124]">
@@ -383,7 +472,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       </section>
 
       {/* RIGHT SIDE (45%): Minimal, Glassmorphism-Inspired Login Card */}
-      <section className="gb-auth-panel relative lg:w-[45%] w-full flex-1 flex flex-col justify-center items-center px-5 py-10 sm:px-10 lg:px-14 bg-gradient-to-b from-[#FFF9FA] via-[#FFFFFF] to-[#FFF0F2]/60">
+      <section className="gb-auth-panel gb-landing-form relative w-full flex flex-col justify-center items-center px-5 py-10 sm:px-10 lg:px-14">
         {/* Soft ambient glow behind the card */}
         <div
           aria-hidden="true"
@@ -392,13 +481,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
         {/* Discreet Top Right Label on Desktop */}
         <div className="hidden lg:flex w-full max-w-md justify-end mb-3 relative z-10">
-          <span className="text-[11px] font-semibold tracking-wider uppercase text-[#777777]">
+          <span className="gb-landing-demo text-[11px] font-semibold tracking-wider uppercase text-[#777777]">
             Demo Prototype
           </span>
         </div>
 
         {/* Glassmorphism Login Card */}
         <motion.div
+          id="givebeat-auth-card"
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
@@ -739,6 +829,153 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         <p className="relative z-10 mt-6 text-[11px] text-[#777777] text-center">
           Demo Prototype · Simulated local authentication for presentation
         </p>
+      </section>
+
+      <section id="givebeat-how-it-works" className="gb-landing-section gb-landing-how gb-landing-full">
+        <div className="gb-landing-container">
+          <motion.div
+            className="gb-section-intro"
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.35 }}
+            transition={{ duration: 0.55 }}
+          >
+            <span className="gb-section-eyebrow">HOW GIVEBEAT WORKS</span>
+            <h2>When care connects, hope moves.</h2>
+            <p>A clear path brings urgent needs and willing people closer together.</p>
+          </motion.div>
+
+          <div className="gb-steps-grid">
+            {[
+              {
+                icon: <Hospital className="h-5 w-5" />,
+                number: '01',
+                title: 'A need is shared',
+                description: 'Hospitals and authorized care teams create verified blood requests.',
+              },
+              {
+                icon: <Droplet className="h-5 w-5" />,
+                number: '02',
+                title: 'The right people are reached',
+                description: 'Eligible donors can discover requests that match their blood group and availability.',
+              },
+              {
+                icon: <HeartHandshake className="h-5 w-5" />,
+                number: '03',
+                title: 'Community responds',
+                description: 'Donors, hospitals and blood banks coordinate through one connected experience.',
+              },
+            ].map((step) => (
+              <motion.article
+                key={step.number}
+                className="gb-step-card"
+                initial={{ opacity: 0, y: 22 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.5, delay: Number(step.number) * 0.06 }}
+              >
+                <div className="gb-step-topline"><span>{step.number}</span><i /></div>
+                <div className="gb-step-icon">{step.icon}</div>
+                <h3>{step.title}</h3>
+                <p>{step.description}</p>
+              </motion.article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="gb-landing-section gb-landing-ecosystem gb-landing-full">
+        <div className="gb-landing-container gb-ecosystem-layout">
+          <motion.div
+            className="gb-ecosystem-heading"
+            initial={{ opacity: 0, x: -18 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.55 }}
+          >
+            <span className="gb-section-eyebrow">ONE SHARED PURPOSE</span>
+            <h2>Every part of the community has a role.</h2>
+            <p>Purpose-built spaces help people focus on what they do best, while staying connected to the same lifesaving effort.</p>
+            <a href="#givebeat-auth-card" className="gb-text-link">
+              Explore the GiveBeat portals <ArrowRight className="h-4 w-4" />
+            </a>
+          </motion.div>
+
+          <div className="gb-ecosystem-cards">
+            <motion.article
+              className="gb-ecosystem-card gb-ecosystem-donor"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.5 }}
+            >
+              <span className="gb-ecosystem-icon"><Heart className="h-5 w-5" /></span>
+              <div><h3>Donors</h3><p>Manage availability, explore donation opportunities and respond to eligible emergency requests.</p></div>
+              <button type="button" onClick={startDonorSignup} aria-label="Become a donor"><ArrowRight className="h-4 w-4" /></button>
+            </motion.article>
+            <motion.article
+              className="gb-ecosystem-card gb-ecosystem-care"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.5, delay: 0.08 }}
+            >
+              <span className="gb-ecosystem-icon"><Hospital className="h-5 w-5" /></span>
+              <div><h3>Hospitals &amp; blood banks</h3><p>Coordinate patient requests, donor responses, inventory and supply workflows.</p></div>
+              <a href="#givebeat-auth-card" aria-label="Sign in to a care portal"><ArrowRight className="h-4 w-4" /></a>
+            </motion.article>
+            <motion.article
+              className="gb-ecosystem-card gb-ecosystem-community"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.5, delay: 0.16 }}
+            >
+              <span className="gb-ecosystem-icon"><UsersRound className="h-5 w-5" /></span>
+              <div><h3>Community partners</h3><p>Bring volunteers, blood camps and local awareness together around a common cause.</p></div>
+              {onOpenOrgApplication && (
+                <button type="button" onClick={onOpenOrgApplication} aria-label="Apply as a community organization"><ArrowRight className="h-4 w-4" /></button>
+              )}
+            </motion.article>
+          </div>
+        </div>
+      </section>
+
+      <section className="gb-landing-trust gb-landing-full">
+        <div className="gb-landing-container gb-trust-layout">
+          <motion.div
+            className="gb-trust-copy"
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.35 }}
+            transition={{ duration: 0.55 }}
+          >
+            <span className="gb-section-eyebrow">TRUST, BUILT INTO THE JOURNEY</span>
+            <h2>Care moves best when confidence comes with it.</h2>
+            <p>GiveBeat brings verification, clear roles and dedicated oversight into the same experience—so every participant knows where they fit.</p>
+          </motion.div>
+          <div className="gb-trust-points">
+            <div><BadgeCheck className="h-5 w-5" /><span><strong>Verified care partners</strong><small>Institutional and community workflows include review.</small></span></div>
+            <div><ShieldCheck className="h-5 w-5" /><span><strong>Purpose-built oversight</strong><small>Trust reviewers have a dedicated verification workspace.</small></span></div>
+            <div><HeartHandshake className="h-5 w-5" /><span><strong>People-first coordination</strong><small>Clear participation from request through donor response.</small></span></div>
+          </div>
+        </div>
+      </section>
+
+      <section className="gb-landing-final gb-landing-full">
+        <div className="gb-landing-container gb-final-inner">
+          <div>
+            <span className="gb-section-eyebrow">BE PART OF THE BEAT</span>
+            <h2>One small act can mean everything.</h2>
+            <p>Join a community turning compassion into connection.</p>
+          </div>
+          <div className="gb-final-actions">
+            <button type="button" onClick={startDonorSignup} className="gb-landing-button gb-landing-button-primary">
+              <Heart className="h-4 w-4" /> Become a Donor <ArrowRight className="h-4 w-4" />
+            </button>
+            <a href="#givebeat-how-it-works" className="gb-landing-button gb-landing-button-secondary">Find Blood <ArrowDown className="h-4 w-4" /></a>
+          </div>
+        </div>
       </section>
     </div>
   );
